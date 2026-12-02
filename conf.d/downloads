@@ -7,8 +7,9 @@ dl() {
 
 SRC=/usr/local/src
 
-LATEST="$(gh_releases go-gitea/gitea \
-            | sort -V | grep -v dev | grep -v rc | tail -1)"
+LATEST="v28.4.0"
+BINARY_SHA256=154e775bd6bb589fc14cd93a689d8fbc64090aaa3ec537f0e3af298b13c6d386
+CONFIG_SHA256=fa60735b1949da439962f718fc65492a9c1475568b104174374f532a68a12a47
 GITEA_VERSION="${LATEST#v}"
 FILENAME="gitea-${GITEA_VERSION}-linux-amd64"
 
@@ -22,5 +23,7 @@ dl "$URL3" "$SRC"
 
 gpg --import "$SRC/gitea-key.asc"
 gpg --verify "$SRC/${FILENAME}.asc" "$SRC/${FILENAME}"
+printf '%s  %s\n' "$BINARY_SHA256" "$SRC/$FILENAME" | sha256sum --check --strict
+printf '%s  %s\n' "$CONFIG_SHA256" "$SRC/app.example.ini" | sha256sum --check --strict
 
 rm "$SRC/${FILENAME}.asc" "$SRC/gitea-key.asc"
